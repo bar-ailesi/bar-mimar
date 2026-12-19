@@ -21,6 +21,20 @@ Kurulum yok, hesap yok, reklam yok. Çizdiğin planlar ve yüklediğin fotoğraf
 
 ![Katlar ve çatı](ekran/katlar-cati.jpg)
 
+### Teknik çizim araçları
+CAD programlarındaki çalışma düzeninden esinlenildi:
+- **Komut satırı:** `DUVAR`, `ODA`, `OLCU`, `YAZI`, `MESAFE`, `SIGDIR`, `GERIAL`… ya da kısaltmaları (`D`, `O`, `Y`, `M`, `Z`, `U`). Plana bakarken harf yazmaya başlaman yeter. `YARDIM` tüm komutları listeler.
+- **Sayıyla çizim:** Duvar çizerken `4` (imleç yönünde 4 m), `@3,2` (son noktaya göre), `5<90` (5 m, 90°), `3,5` (mutlak nokta).
+- **Zincir duvar:** Noktalara art arda tıkla; Enter, Esc ya da sağ tık bitirir.
+- **Yardımcılar:** KENET (F9, ızgaraya oturt), ORTO (F8, yalnız yatay/dikey), YAKALA (F3, duvar uçlarına ve ortalarına yapış), IZGARA (F7). Alt çubukta imlecin X/Y koordinatı.
+- **Ölçü, yazı, mesafe:** Ölçü çizgisi koy, plana not yaz, iki nokta arası uzunluk ve açıyı öğren.
+- **Katmanlar:** Duvar, kapı/pencere, eşya, oda adları, ölçü, yazı ve duvar uzunluklarını ayrı ayrı göster/gizle.
+- **Yakınlaş / kaydır:** Tekerlek ile yakınlaş, orta tuş ya da Boşluk+sürükle ile kaydır, **Sığdır** ile tüm planı gör.
+- **Geri al / ileri al:** Ctrl+Z, Ctrl+Y.
+- **Pafta:** Plan, proje adı, alan, tarih ve ölçek yazan antetli bir PNG olarak iner.
+
+![Antetli pafta](ekran/pafta.jpg)
+
 ### Önce / Sonra
 1. **Fotoğraf:** Sokak, köy ya da bina fotoğrafı yükle (ya da örnek köy fotoğrafıyla dene).
 2. **Temizle:** Çöpü, kabloyu, lekeyi, tabelayı fırçayla boya; Bar o yerleri çevresine bakarak doldurur.
