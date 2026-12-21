@@ -162,7 +162,7 @@ textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--cizgi);bo
     <label><input type="checkbox" data-katman="esya"> Eşyalar</label><label><input type="checkbox" data-katman="oda"> Oda adları ve zeminler</label>
     <label><input type="checkbox" data-katman="olcu"> Ölçü çizgileri</label><label><input type="checkbox" data-katman="yazi"> Yazılar</label>
     <label><input type="checkbox" data-katman="duvarOlcu"> Duvar uzunlukları</label></div>
-    <h3 style="margin-top:14px">Kısayollar</h3><p class="kisayol">F3 yakala · F7 ızgara · F8 orto · F9 kenet · Esc/Enter bitir · Ctrl+Z geri · Ctrl+Y ileri · Boşluk+sürükle ya da orta tuş kaydır · tekerlek yakınlaş · harf yazınca komut satırına geçer</p></div>
+    <h3 style="margin-top:14px">Kısayollar</h3><p class="kisayol">F3 yakala · F7 ızgara · F8 orto · F9 kenet · Esc/Enter bitir · Ctrl+Z geri · Ctrl+Y ileri · Boşluk+sürükle ya da orta tuş kaydır · tekerlek ya da iki parmak yakınlaş · harf yazınca komut satırına geçer</p></div>
   <div class="kutu"><h3>Nasıl kullanılır?</h3><ol>
     <li><b>Oda</b>: Sürükle, dikdörtgen bir oda ve duvarları çizilsin. Adını sorar.</li>
     <li><b>Duvar</b>: Noktalara art arda tıkla; duvarlar zincir gibi uzar. Komut satırına <b>4</b> yazarsan imleç yönünde 4 m, <b>@3,2</b> göreli, <b>5&lt;90</b> 5 m yukarı çizer. Enter, Esc ya da sağ tık bitirir.</li>
@@ -399,6 +399,19 @@ svg.addEventListener('pointerup',()=>{if(kaydir){kaydir=null;ciz();return;}
     if(Math.abs(t.x2-t.x1)>=1&&Math.abs(t.y2-t.y1)>=1){const ad=(prompt('Odanın adı?','Oda')||'Oda').slice(0,24);kaydet();odaEkle(t.x1,t.y1,t.x2,t.y2,ad);kayit(`Oda: ${ad}, ${tr2(Math.abs(t.x2-t.x1))} × ${tr2(Math.abs(t.y2-t.y1))} m`);}
     ciz();insa();}
   if(surukle){surukle=null;insa();}});
+// iki parmakla yakınlaştır / kaydır (telefon, tablet)
+const dokun=new Map();let pinch=null,ilk=null;
+svg.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;dokun.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(dokun.size===1){ilk={t:performance.now(),g:gecmis.length,z:zincir,i:iki};return;}
+  if(dokun.size===2){e.stopImmediatePropagation();taslak=null;surukle=null;kaydir=null;
+    if(ilk&&performance.now()-ilk.t<600){if(gecmis.length>ilk.g){const s=gecmis.pop();binaKur(JSON.parse(s));katUI();insa();}zincir=ilk.z;iki=ilk.i;bitirGoster();}
+    const[a,b]=[...dokun.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},g:{...gorus}};ciz();}},true);
+svg.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!dokun.has(e.pointerId))return;dokun.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!pinch)return;e.stopImmediatePropagation();const[a,b]=[...dokun.values()],r=svg.getBoundingClientRect(),d=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  const g=pinch.g,w=Math.max(2,Math.min(60,g.w*pinch.d/d)),h=w*.75,px=g.x+(pinch.m.x-r.left)/r.width*g.w,py=g.y+(pinch.m.y-r.top)/r.height*g.h;
+  gorus={x:px-(m.x-r.left)/r.width*w,y:py-(m.y-r.top)/r.height*h,w,h};gorusUygula();},true);
+['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,e=>{if(e.pointerType!=='touch')return;dokun.delete(e.pointerId);
+  if(pinch){e.stopImmediatePropagation();if(dokun.size<2){pinch=null;ciz();}}},true));
 svg.addEventListener('wheel',e=>{e.preventDefault();const p=nokta(e),f=e.deltaY>0?1.15:1/1.15;yakinlas(f,p);},{passive:false});
 let bosluk=false;addEventListener('keyup',e=>{if(e.code==='Space')bosluk=false;});
 function yakinlas(f,p){p=p||{x:gorus.x+gorus.w/2,y:gorus.y+gorus.h/2};const w=Math.max(2,Math.min(60,gorus.w*f)),h=w*.75;
