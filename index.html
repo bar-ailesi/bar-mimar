@@ -80,16 +80,39 @@ textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--cizgi);bo
 #komutGir:focus{outline:2px solid #ffd23f}
 .katmanlar{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px}.katmanlar label{display:flex;gap:8px;align-items:center;min-height:28px}
 .kisayol{margin:0;color:var(--soluk);font-size:13px;line-height:1.6}
+.ct-sol{flex:1 1 440px}.ct-sag{flex:1 1 480px}
+.ct-ic{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ct-ic[hidden]{display:none}
+.ct-kareler{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ct-kare{position:relative;padding:0;overflow:hidden;aspect-ratio:4/3;background:#ece8df;min-height:0}
+.ct-kare canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.ct-kare b{position:absolute;left:6px;top:6px;background:#fff;color:#1f2430;border-radius:6px;padding:3px 8px;font-size:12px}
+.ct-sira{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ct-olcu{font-size:14px;font-weight:600}.ct-olcu input{width:84px;min-height:44px;font:inherit;font-size:16px;border:1px solid var(--cizgi);border-radius:10px;padding:0 8px;margin:0 4px}
+.satir output{min-width:52px;text-align:right}
+#ctUc{position:relative;aspect-ratio:4/3;background:#dfeaf1}
+#ctUc canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.ct-ozet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ct-ozet div{border:1px solid var(--cizgi);border-radius:12px;padding:8px 10px}
+.ct-ozet b{display:block;font-size:clamp(18px,2.4vw,24px);font-variant-numeric:tabular-nums}.ct-ozet small{color:var(--soluk);font-size:12px}
+.ct-tablo{flex:none;padding:4px 12px;border-radius:12px;overflow-x:auto}
+.ct-tablo th{font-size:12px;text-align:right;color:var(--soluk);padding:6px 0}.ct-tablo td{text-align:right;font-variant-numeric:tabular-nums}
+.ct-tablo th:first-child,.ct-tablo td:first-child{text-align:left}
+.ct-tablo td button{min-height:32px;min-width:36px;padding:0 8px}
+.ct-tablo tr[aria-selected="true"]{background:#fbe9df}
+#ctBuyuk{border:0;border-radius:14px;padding:10px;max-width:96vw;background:#1f2430}#ctBuyuk::backdrop{background:#000a}
+#ctBuyuk canvas{display:block;max-width:calc(96vw - 20px);max-height:78vh;margin-bottom:8px}
+button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Bar Mimar</h1>
-    <p>Kareli kâğıda planını çiz, evin 3D olarak yükselsin. Ya da bir sokak fotoğrafı yükle, Bar temizleyip yeni mimarisini çizsin.</p>
+    <p>Kareli kâğıda planını çiz, evin 3D olarak yükselsin. Dört fotoğraftan çatını ölç ya da bir sokak fotoğrafı yükle, Bar temizleyip yeni mimarisini çizsin.</p>
   </div>
 </header>
-<nav class="sekmeler" aria-label="Bölümler"><button data-sekme="plan" aria-pressed="true">Plan ve 3D</button><button data-sekme="os" aria-pressed="false">Önce / Sonra</button></nav>
+<nav class="sekmeler" aria-label="Bölümler"><button data-sekme="plan" aria-pressed="true">Plan ve 3D</button><button data-sekme="cati" aria-pressed="false">Çatı ölçümü</button><button data-sekme="os" aria-pressed="false">Önce / Sonra</button></nav>
 <div id="sekmePlan">
 <div class="arac" role="toolbar" aria-label="Çizim araçları">
   <div class="grup" id="araclar">
@@ -172,10 +195,53 @@ textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--cizgi);bo
     <li><b>Seç / taşı</b>: Eşyayı sürükleyip taşı. <b>Sil</b>: Üstüne tıkla.</li>
     <li><b>Boya</b>: Listeden zemin seçip odaya, duvar rengi seçip duvara tıkla.</li>
     <li><b>Katlar</b>: "+ Kat" ile üst kat ekle; alt kat silik görünür, üstüne çiz. Katları <b>Merdiven</b> ile bağla.</li>
-    <li>Sağda <b>İçinde yürü</b> ile ok tuşları ya da düğmelerle evi gez. <b>Çatı</b> en üst kata beşik çatı koyar.</li>
+    <li>Sağda <b>İçinde yürü</b> ile ok tuşları ya da düğmelerle evi gez. <b>Çatı</b> en üst kata çatı koyar; biçimini ve eğimini <b>Çatı ölçümü</b> bölümünden seç.</li>
     <li><b>Planı kaydet</b> dosya olarak indirir; <b>Plan aç</b> ile geri yüklersin ya da arkadaşına gönderirsin.</li>
   </ol></div>
 </div>
+</div>
+<div id="sekmeCati" hidden>
+<section class="os" aria-label="Çatı ölçümü">
+  <div class="adimlar" role="group" aria-label="Çatı kaynağı"><button data-ckaynak="foto" aria-pressed="true">Fotoğraftan ölç</button><button data-ckaynak="plan" aria-pressed="false">Planıma çatı tak</button></div>
+  <div class="os-govde">
+    <div class="pano ct-sol">
+      <div id="ctFoto">
+        <h2><span>DÖRT FOTOĞRAF</span></h2>
+        <div class="ct-ic">
+          <p class="aciklama">Evin drone fotoğraflarını yükle: biri tepeden, üçü farklı köşelerden. Ya da örnek bir evle dene.</p>
+          <div class="suslar" id="ctOrnekler" role="group" aria-label="Örnek evler"></div>
+          <div class="ct-kareler" id="ctKareler"></div>
+          <div class="ct-sira"><label class="dosya-dugme">Kendi fotoğrafların<input type="file" id="ctDosya" accept="image/jpeg,image/png,image/webp" multiple></label>
+            <label class="ct-olcu" for="ctCephe">Kapılı ön duvar <input type="number" id="ctCephe" min="2" max="80" step="0.1" inputmode="decimal"> m</label></div>
+          <div class="ct-sira"><button id="ctOlc" class="ana">Çatıyı ölç</button><button id="ctDur" hidden>Durdur</button><button id="ctGercek">Gerçek çatıyı göster</button></div>
+          <p class="not" id="ctDurum" role="status"></p>
+          <p class="kisayol" id="ctAcik"></p>
+        </div>
+      </div>
+      <div id="ctPlan" hidden>
+        <h2><span>PLANIMA ÇATI</span></h2>
+        <div class="ct-ic">
+          <p class="aciklama" id="ctPlanBilgi"></p>
+          <div class="suslar" id="ctTipler" role="group" aria-label="Çatı tipi"><button data-tip="besik" aria-pressed="true">Beşik</button><button data-tip="kirma" aria-pressed="false">Kırma</button><button data-tip="tek" aria-pressed="false">Tek eğim</button></div>
+          <label class="satir" for="ctEgim">Eğim <input type="range" id="ctEgim" min="5" max="50" value="30"><output id="ctEgimY">30°</output></label>
+          <label class="satir" for="ctSacak">Saçak <input type="range" id="ctSacak" min="0" max="120" step="5" value="50"><output id="ctSacakY">50 cm</output></label>
+          <button id="ctCevir">Çatıyı 90° çevir</button>
+        </div>
+      </div>
+    </div>
+    <div class="pano ct-sag">
+      <h2><span>3D ÇATI</span><span style="display:flex;gap:6px"><button id="ctUst">Üstten</button><button id="ctSifir">Sıfırla</button></span></h2>
+      <div id="ctUc"><div class="bos" id="ctBos">Çatı burada 3D olarak kurulacak.</div><div class="uc-ipucu" id="ctIpucu" hidden>Sürükle: çevir · yüzeye dokun: ölçüsünü gör</div></div>
+      <div class="ct-ic" id="ctSonuc" hidden>
+        <div class="ct-ozet" id="ctOzet"></div>
+        <div class="kutu ct-tablo"><table><thead><tr id="ctBaslik"></tr></thead><tbody id="ctSatir"></tbody></table></div>
+        <p class="kisayol" id="ctNot"></p>
+        <div class="ct-sira"><button id="ctAktar" class="ana">Plana ve 3D eve aktar</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<dialog id="ctBuyuk" aria-label="Büyük fotoğraf"><canvas id="ctBuyukTuval"></canvas><button id="ctKapat">Kapat</button></dialog>
 </div>
 <div id="sekmeOS" hidden>
 <section class="os" aria-label="Önce / Sonra">
@@ -246,6 +312,36 @@ textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--cizgi);bo
 </div>
 <script src="lib/three.min.js"></script>
 <script>
+// ===== Çatı geometrisi (plan sekmesi ve çatı ölçümü birlikte kullanır). Yüz: [[x,y,z],...], metre =====
+window.CATI=(function(){
+  function normal(v){let n=[0,0,0];v.forEach((a,i)=>{const b=v[(i+1)%v.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);});const l=Math.hypot(...n)||1;return{u:n.map(c=>c/l*(n[2]<0?-1:1)),alan:l/2};}
+  const alan=v=>normal(v).alan,egim=v=>Math.acos(Math.min(1,Math.abs(normal(v).u[2])))*180/Math.PI;
+  const orta=v=>[0,1,2].map(i=>v.reduce((s,p)=>s+p[i],0)/v.length);
+  function icinde(v,x,y){let ic=false;for(let i=0,j=v.length-1;i<v.length;j=i++){const a=v[i],b=v[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ic=!ic;}return ic;}
+  function yukseklik(yuz,x,y){let en=null;for(const v of yuz)for(const e of[0,1e-4]){if(!icinde(v,x+e,y+e*.7))continue;const n=normal(v).u,o=orta(v);if(n[2]<.02)continue;const z=o[2]-((x-o[0])*n[0]+(y-o[1])*n[1])/n[2];if(en===null||z>en)en=z;break;}return en;}
+  // dikdörtgen gövdelerin duvar çizgileri
+  const kenarlar=bl=>bl.flatMap(b=>[[b.x,b.y,b.x+b.w,b.y],[b.x+b.w,b.y,b.x+b.w,b.y+b.d],[b.x+b.w,b.y+b.d,b.x,b.y+b.d],[b.x,b.y+b.d,b.x,b.y]]);
+  function duvarUstu(yuz,kenar){const[a,b,c,d]=kenar,ts=new Set([0,1]);for(let i=1;i<32;i++)ts.add(i/32);
+    for(const v of yuz)v.forEach((p,i)=>{const q=v[(i+1)%v.length],rx=c-a,ry=d-b,sx=q[0]-p[0],sy=q[1]-p[1],m=rx*sy-ry*sx;if(Math.abs(m)<1e-9)return;const t=((p[0]-a)*sy-(p[1]-b)*sx)/m,u=((p[0]-a)*ry-(p[1]-b)*rx)/m;if(t>0&&t<1&&u>=-1e-6&&u<=1+1e-6)ts.add(t);});
+    return[...ts].sort((p,q)=>p-q).map(t=>{const x=a+(c-a)*t,y=b+(d-b)*t;return[x,y,yukseklik(yuz,x,y)];});}
+  // yon: y ekseninin three.js z eksenindeki işareti
+  function ag(T,yuzler,yon,malzeme){const P=[];yuzler.forEach(v=>{const c=v.map(p=>new T.Vector2(p[0],p[1]));T.ShapeUtils.triangulateShape(c,[]).forEach(t=>t.forEach(i=>P.push(v[i][0],v[i][2],v[i][1]*yon)));});
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();return new T.Mesh(g,malzeme);}
+  function cizgiler(T,v,yon,adim){const P=[],n=normal(v).u,zs=v.map(p=>p[2]),e=.02;for(let z=Math.min(...zs)+adim;z<Math.max(...zs)-.02;z+=adim){const k=[];v.forEach((a,i)=>{const b=v[(i+1)%v.length];if((a[2]<z)!==(b[2]<z)){const t=(z-a[2])/(b[2]-a[2]);k.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}});
+      const yatay=Math.abs(n[0])>Math.abs(n[1])?1:0;k.sort((p,q)=>p[yatay]-q[yatay]);for(let i=0;i+1<k.length;i+=2)k.slice(i,i+2).forEach(p=>P.push(p[0],z+e,p[1]*yon));}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));return g;}
+  function dolgu(T,yuz,bl,yon,taban,malzeme){const P=[];for(const k of kenarlar(bl)){const s=duvarUstu(yuz,k);for(let i=0;i+1<s.length;i++){const a=s[i],b=s[i+1];if(a[2]===null||b[2]===null)continue;const za=Math.max(taban,a[2]-.03),zb=Math.max(taban,b[2]-.03);if(za-taban<.005&&zb-taban<.005)continue;
+      P.push(a[0],taban,a[1]*yon,b[0],taban,b[1]*yon,b[0],zb,b[1]*yon,a[0],taban,a[1]*yon,b[0],zb,b[1]*yon,a[0],za,a[1]*yon);}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();return new T.Mesh(g,malzeme);}
+  // hazır çatı biçimleri: duvar dikdörtgeni, duvar üstü z, eğim (tan), saçak
+  function besik(x0,y0,x1,y1,z,m,s,dik){if(dik)return besik(y0,x0,y1,x1,z,m,s).map(v=>v.map(p=>[p[1],p[0],p[2]]));const a=x0-s,b=y0-s,c=x1+s,d=y1+s,o=(b+d)/2,e=z-m*s,t=e+m*(d-b)/2;return[[[a,b,e],[c,b,e],[c,o,t],[a,o,t]],[[c,d,e],[a,d,e],[a,o,t],[c,o,t]]];}
+  function kirma(x0,y0,x1,y1,z,m,s){if(y1-y0>x1-x0)return kirma(y0,x0,y1,x1,z,m,s).map(v=>v.map(p=>[p[1],p[0],p[2]]));const a=x0-s,b=y0-s,c=x1+s,d=y1+s,h=(d-b)/2,o=(b+d)/2,e=z-m*s,t=e+m*h,l=[a+h,o,t],r=[c-h,o,t],tek=c-a-2*h<.01;
+    return tek?[[[a,b,e],[c,b,e],l],[[c,b,e],[c,d,e],l],[[c,d,e],[a,d,e],l],[[a,d,e],[a,b,e],l]]:[[[a,b,e],[c,b,e],r,l],[[c,b,e],[c,d,e],r],[[c,d,e],[a,d,e],l,r],[[a,d,e],[a,b,e],l]];}
+  function tek(x0,y0,x1,y1,z,m,s,yon){const a=x0-s,b=y0-s,c=x1+s,d=y1+s;const h=(x,y)=>[x,y,z+m*[y-y0,x-x0,y1-y,x1-x][yon||0]];return[[h(a,b),h(c,b),h(c,d),h(a,d)]];}
+  return{normal,alan,egim,orta,yukseklik,kenarlar,duvarUstu,ag,cizgiler,dolgu,besik,kirma,tek};
+})();
+</script>
+<script>
 (function(){
 const NS='http://www.w3.org/2000/svg',svg=document.getElementById('plan');
 const G=.5,W=40,H=30,KAL=.15,YUK=2.7;
@@ -256,7 +352,8 @@ const ESYA={yatak:{w:1.6,d:2,h:.5,r:'#8aa6c9',ad:'Yatak'},kanepe:{w:2.2,d:.9,h:.
   dolap:{w:1.2,d:.6,h:2.1,r:'#d8cfc2',ad:'Dolap'},merdiven:{w:1,d:3.5,h:3,r:'#a0764f',ad:'Merdiven'},tezgah:{w:2.4,d:.6,h:.9,r:'#bfc6cc',ad:'Tezgâh'},kuvet:{w:1.7,d:.75,h:.55,r:'#f2f4f6',ad:'Küvet'},bitki:{w:.5,d:.5,h:1.1,r:'#5c9a55',ad:'Bitki'}};
 const id=()=>sonId++;
 const kaydet=()=>{gecmis.push(JSON.stringify(bina));if(gecmis.length>60)gecmis.shift();};
-function binaKur(b){bina=b;if(!bina.katlar||!bina.katlar.length)bina={katlar:[BOS()],aktif:0};bina.katlar.forEach(k=>['duvar','acik','oda','esya','olcu','yazi'].forEach(a=>{if(!Array.isArray(k[a]))k[a]=[];}));bina.aktif=Math.min(bina.aktif||0,bina.katlar.length-1);durum=bina.katlar[bina.aktif];
+function catiTamam(c){return c&&Array.isArray(c.yuz)&&c.yuz.length&&c.yuz.every(v=>Array.isArray(v)&&v.length>2&&v.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)))&&Array.isArray(c.bl)&&c.bl.every(b=>b&&[b.x,b.y,b.w,b.d].every(Number.isFinite));}
+function binaKur(b){bina=b;if(bina.cati&&!catiTamam(bina.cati))delete bina.cati;if(!bina.katlar||!bina.katlar.length)bina={katlar:[BOS()],aktif:0};bina.katlar.forEach(k=>['duvar','acik','oda','esya','olcu','yazi'].forEach(a=>{if(!Array.isArray(k[a]))k[a]=[];}));bina.aktif=Math.min(bina.aktif||0,bina.katlar.length-1);durum=bina.katlar[bina.aktif];
   const hepsi=bina.katlar.flatMap(k=>[...k.duvar,...k.acik,...k.oda,...k.esya,...k.olcu,...k.yazi]);sonId=1+Math.max(0,...hepsi.map(x=>x.id||0));}
 const sn=v=>Math.round(v/G)*G;
 try{const k2=localStorage.getItem('barMimar.v2'),k1=localStorage.getItem('barMimar.v1');if(k2)binaKur(JSON.parse(k2));else if(k1)binaKur({katlar:[JSON.parse(k1)],aktif:0});}catch(e){}
@@ -533,6 +630,7 @@ else{
   cv.addEventListener('wheel',e=>{if(icinde)return;e.preventDefault();mesafe=Math.max(5,Math.min(40,mesafe+e.deltaY*.01));},{passive:false});
 }
 const malz={};function M(c,o){const k=c+JSON.stringify(o||{});return malz[k]||(malz[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o||{})));}
+const catiCizgi=T&&new T.LineBasicMaterial({color:'#7c3320',transparent:true,opacity:.6}),catiKenar=T&&new T.LineBasicMaterial({color:'#5e2415'});
 function kutu(w,h,d,x,y,z,m,ry){const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(ry)b.rotation.y=ry;b.castShadow=b.receiveShadow=true;yapi.add(b);return b;}
 function insa(){if(!T)return;if(yapi)s.remove(yapi);yapi=new T.Group();s.add(yapi);
   const ust=bina.aktif;for(let i=0;i<=ust;i++)katInsa(bina.katlar[i],i*KAT,i===ust);
@@ -562,7 +660,11 @@ function katInsa(k,y0,enUst){
     if(e.tip==='masa'){kutu(sp.w,.05,sp.d,e.x,y0+sp.h,e.y,m,ry);for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const p=yer(e,sx*(sp.w/2-.06),sz*(sp.d/2-.06),ry);kutu(.05,sp.h,.05,e.x+p.x,y0+sp.h/2,e.y+p.z,m,ry);}return;}
     if(e.tip==='kanepe'){kutu(sp.w,.45,sp.d,e.x,y0+.23,e.y,m,ry);const sr=yer(e,0,sp.d/2-.12,ry);kutu(sp.w,.45,.22,e.x+sr.x,y0+.65,e.y+sr.z,m,ry);return;}
     kutu(sp.w,sp.h,sp.d,e.x,y0+sp.h/2,e.y,m,ry);});}
-function catiInsa(k,yb){if(!k.duvar.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;k.duvar.forEach(v=>{a=Math.min(a,v.x1,v.x2);b=Math.min(b,v.y1,v.y2);c=Math.max(c,v.x1,v.x2);d=Math.max(d,v.y1,v.y2);});
+function catiInsa(k,yb){if(!k.duvar.length)return;
+  if(bina.cati){const c=bina.cati,yz=c.yuz.map(v=>v.map(p=>[p[0],p[1],p[2]+yb+.1]));
+    yz.forEach(v=>{const m=CATI.ag(T,[v],1,M('#7a2c18',{side:T.DoubleSide}));m.castShadow=true;yapi.add(m);yapi.add(new T.LineSegments(CATI.cizgiler(T,v,1,.16),catiCizgi));yapi.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(v.map(p=>new T.Vector3(p[0],p[2]+.03,p[1]))),catiKenar));});
+    const d=CATI.dolgu(T,yz,c.bl,1,yb,M('#efe9df',{side:T.DoubleSide}));d.castShadow=true;yapi.add(d);return;}
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;k.duvar.forEach(v=>{a=Math.min(a,v.x1,v.x2);b=Math.min(b,v.y1,v.y2);c=Math.max(c,v.x1,v.x2);d=Math.max(d,v.y1,v.y2);});
   const t=.45,uzunX=(c-a)>=(d-b),hR=Math.min(c-a,d-b)*.32+.3;const P=[],G2=[];
   const kd=(x,y,z)=>uzunX?[x,y,z]:[z,y,x];// uzun eksen hep x gibi kur, sonra çevir
   const A0=uzunX?a:b,A1=uzunX?c:d,B0=uzunX?b:a,B1=uzunX?d:c,Bm=(B0+B1)/2,yr=yb+hR;
@@ -574,9 +676,9 @@ function catiInsa(k,yb){if(!k.duvar.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;
   const sirt=new T.Mesh(new T.BoxGeometry(uzunX?A1-A0+2*t:.18,.12,uzunX?.18:A1-A0+2*t),M('#8a4430'));sirt.position.set(uzunX?(A0+A1)/2:Bm,yr+.02,uzunX?Bm:(A0+A1)/2);yapi.add(sirt);}
 function sinir(){let a=1e9,b=1e9,c=-1e9,d=-1e9;durum.duvar.forEach(v=>{a=Math.min(a,v.x1,v.x2);b=Math.min(b,v.y1,v.y2);c=Math.max(c,v.x1,v.x2);d=Math.max(d,v.y1,v.y2);});
   if(a>c)return{x:W/2,z:H/2,k:1};return{x:(a+c)/2,z:(b+d)/2,k:Math.max(.5,Math.hypot(c-a,d-b)/14)};}
-function cizim(){if(!T)return;
+function cizim(){if(!T)return;if(document.getElementById('sekmePlan').hidden){requestAnimationFrame(cizim);return;}
   if(icinde){const yy=bina.aktif*KAT;cam.position.set(kisi.x,yy+1.6,kisi.z);cam.lookAt(kisi.x+Math.sin(kisi.yon),yy+1.55,kisi.z+Math.cos(kisi.yon));cam.fov=70;}
-  else{const sn=sinir(),mx=sn.x,mz=sn.z,md=mesafe*sn.k*(1+bina.aktif*.3+(catiAcik?.15:0));cam.position.set(mx+Math.sin(aci)*Math.cos(egim)*md,Math.sin(egim)*md,mz+Math.cos(aci)*Math.cos(egim)*md);cam.position.y+=bina.aktif*KAT*.6;cam.lookAt(mx,bina.aktif*KAT*.6,mz);cam.fov=50;}
+  else{const sn=sinir(),mx=sn.x,mz=sn.z,md=mesafe*sn.k*(1+bina.aktif*.3+(catiAcik?(bina.cati?.4:.15):0));cam.position.set(mx+Math.sin(aci)*Math.cos(egim)*md,Math.sin(egim)*md,mz+Math.cos(aci)*Math.cos(egim)*md);const hy=bina.aktif*KAT*.6+(catiAcik&&bina.cati?1.6:0);cam.position.y+=hy;cam.lookAt(mx,hy,mz);cam.fov=50;}
   cam.updateProjectionMatrix();r.render(s,cam);requestAnimationFrame(cizim);}
 // yürüme
 const tuslar={};addEventListener('keydown',e=>{if(icinde&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){tuslar[e.key]=1;e.preventDefault();}});addEventListener('keyup',e=>tuslar[e.key]=0);
@@ -592,12 +694,25 @@ document.getElementById('cati').onclick=function(){catiAcik=!catiAcik;this.setAt
 document.getElementById('tavan').onclick=function(){tavanAcik=!tavanAcik;this.setAttribute('aria-pressed',tavanAcik);insa();};
 if(!bina.katlar.some(k=>k.duvar.length))ornek();else{katUI();ciz();insa();}
 sigdir();
+// Çatı ölçümü sekmesiyle köprü. Çatı yüzleri plan ekseninde (y aşağı), z duvar üstünden ölçülü saklanır.
+window.BarMimar={
+  planOlcu(){const k=bina.katlar[bina.katlar.length-1];if(!k.duvar.length)return null;let a=1e9,b=1e9,c=-1e9,d=-1e9;k.duvar.forEach(v=>{a=Math.min(a,v.x1,v.x2);b=Math.min(b,v.y1,v.y2);c=Math.max(c,v.x1,v.x2);d=Math.max(d,v.y1,v.y2);});
+    if(c-a<.5||d-b<.5)return null;const n=bina.katlar.length;return{x0:a,y1:d,w:c-a,d:d-b,kat:n,z:(n-1)*KAT+YUK};},
+  catiUygula(yuz,bl,p){kaydet();const yv=v=>Math.round(v*1000)/1000;let X,Y,Z;
+    if(bl){let a=1e9,d=-1e9;Z=1e9;bl.forEach(b=>{a=Math.min(a,b.x);d=Math.max(d,b.y+b.d);});CATI.kenarlar(bl).forEach(k=>CATI.duvarUstu(yuz,k).forEach(q=>{if(q[2]!==null)Z=Math.min(Z,q[2]);}));if(Z>1e8)Z=YUK;
+      const n=Math.max(1,Math.min(3,Math.round(Z/KAT)));X=2-a;Y=2+d;binaKur({katlar:Array.from({length:n},BOS),aktif:0});
+      for(let i=0;i<n;i++){durum=bina.katlar[i];bl.forEach((b,j)=>odaEkle(yv(X+b.x),yv(Y-b.y),yv(X+b.x+b.w),yv(Y-b.y-b.d),j?'Ek '+j:'Ana bölüm'));}
+      bina.aktif=n-1;durum=bina.katlar[n-1];}
+    else{X=p.x0;Y=p.y1;Z=p.z;bl=[{x:0,y:0,w:p.w,d:p.d}];bina.aktif=bina.katlar.length-1;durum=bina.katlar[bina.aktif];}
+    bina.cati={yuz:yuz.map(v=>v.map(q=>[yv(X+q[0]),yv(Y-q[1]),yv(q[2]-Z)])),bl:bl.map(b=>({x:yv(X+b.x),y:yv(Y-b.y-b.d),w:b.w,d:b.d}))};
+    catiAcik=true;document.getElementById('cati').setAttribute('aria-pressed',true);if(icinde)document.getElementById('bakis').click();
+    ileriler=[];katUI();sigdir();insa();sakla();kayit(`Çatı takıldı: ${yuz.length} yüzey, ${tr2(yuz.reduce((a,v)=>a+CATI.alan(v),0))} m². Geri almak için Ctrl+Z.`);}};
 if(T)requestAnimationFrame(cizim);
 })();
 </script>
 <script>
 document.querySelectorAll('[data-sekme]').forEach(b=>b.onclick=()=>{const k=b.dataset.sekme;document.querySelectorAll('[data-sekme]').forEach(z=>z.setAttribute('aria-pressed',z===b));
-  document.getElementById('sekmePlan').hidden=k!=='plan';document.getElementById('sekmeOS').hidden=k!=='os';dispatchEvent(new Event('resize'));});
+  document.getElementById('sekmePlan').hidden=k!=='plan';document.getElementById('sekmeOS').hidden=k!=='os';document.getElementById('sekmeCati').hidden=k!=='cati';if(k==='cati')window.CatiSekme();dispatchEvent(new Event('resize'));});
 // ===== Önce / Sonra =====
 (function(){
 const $=id=>document.getElementById(id);
@@ -861,6 +976,161 @@ $('osKopya').onclick=async()=>{const t=$('osKomut');try{await navigator.clipboar
 
 window.BarOS={OS,adimSec,yukle,ornekFoto,otoSus,STILLER};
 goster();
+})();
+</script>
+<script>
+// ===== Çatı ölçümü =====
+(function(){
+const $=id=>document.getElementById(id),T=window.THREE,C=window.CATI,tr=(v,n=1)=>v.toFixed(n).replace('.',',');
+const HARF='ABCDEFGHJKLMNPRSTUVYZ';
+const ADLAR=['1 · Tepeden','2 · Sol ön','3 · Sağ ön','4 · Arkadan'];
+// Örnek evler: hepsi hayalî, ölçüleri kesin bilinir. x sağa, y ön duvardan arkaya, z yukarı.
+function ornekler(){
+  const tan=d=>Math.tan(d*Math.PI/180);
+  const T1=()=>{const m=tan(32),z=2.9,s=.5,x1=13,y1=8.4,w0=2.4,w1=6.8,p=2.2,o=(w0+w1)/2,h=(w1-w0)/2+s,e=z-m*s,t=e+m*h,yE=-s,om=y1/2,tt=e+m*(om+s);
+    return[[[-s,yE,e],[o-h,yE,e],[o,yE+h,t],[o+h,yE,e],[x1+s,yE,e],[x1+s,om,tt],[-s,om,tt]],[[x1+s,y1+s,e],[-s,y1+s,e],[-s,om,tt],[x1+s,om,tt]],
+      [[o-h,-p-s,e],[o,-p-s,t],[o,yE+h,t],[o-h,yE,e]],[[o,-p-s,t],[o+h,-p-s,e],[o+h,yE,e],[o,yE+h,t]]];};
+  const L1=()=>{const m=tan(35),z=5.6,s=.45,A=C.besik(0,0,9,8,z,m,s).map(v=>v.map(p=>[Math.min(p[0],9.45),p[1],p[2]]));
+    const mm=tan(22),zz=2.8,a=9,b=1.2-s,c=14.5+s,d=6.8+s,h=(d-b)/2,oy=(b+d)/2,e=zz-mm*s,t=e+mm*h;
+    return A.concat([[[a,b,e],[c,b,e],[c-h,oy,t],[a,oy,t]],[[c,b,e],[c,d,e],[c-h,oy,t]],[[c,d,e],[a,d,e],[a,oy,t],[c-h,oy,t]]]);};
+  return[
+    {ad:'Köy evi',alt:'beşik çatı',bl:[{x:0,y:0,w:11,d:7.5}],z:2.8,yuz:C.besik(0,0,11,7.5,2.8,tan(30),.5)},
+    {ad:'Kasaba evi',alt:'kırma çatı',bl:[{x:0,y:0,w:12,d:9}],z:5.7,yuz:C.kirma(0,0,12,9,5.7,tan(26),.6)},
+    {ad:'T plan',alt:'çapraz beşik',bl:[{x:0,y:0,w:13,d:8.4},{x:2.4,y:-2.2,w:4.4,d:2.2}],z:2.9,yuz:T1()},
+    {ad:'Ek binalı ev',alt:'iki ayrı kot',bl:[{x:0,y:0,w:9,d:8},{x:9,y:1.2,w:5.5,d:5.6}],z:5.6,yuz:L1()}];
+}
+const EV=ornekler();
+const S={kaynak:'foto',ad:[],ornek:0,foto:[null,null,null,null],kam:null,sonuc:null,tur:null,sec:null,gercek:false,plan:null,tip:'besik',yon:0,az:-.55,el:.62,uz:1,iptal:null,is:0};
+if(!T){$('ctBos').textContent='3D görünüm yüklenemedi (internet gerekli).';$('ctOlc').disabled=true;}
+
+// ---------- örnek evlerin "drone" fotoğrafları ----------
+let R=null;const tuvalYap=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+function cizici(){if(!R){R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;$('ctUc').prepend(R.domElement);olay(R.domElement);}return R;}
+function isik(s){s.add(new T.HemisphereLight('#ffffff','#a99c86',.8));const g=new T.DirectionalLight('#fff2da',.8);g.position.set(-14,24,12);g.castShadow=true;g.shadow.mapSize.set(2048,2048);g.shadow.bias=-.001;Object.assign(g.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:70});s.add(g);}
+function evKur(bl,yuz,o){const g=new T.Group(),kutu=(w,h,d,x,y,z,r)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:r,roughness:.85}));b.position.set(x,y,-z);b.castShadow=b.receiveShadow=true;g.add(b);return b;};
+  const dv=C.dolgu(T,yuz,bl,-1,0,new T.MeshStandardMaterial({color:o.duvar||'#f1e8d8',roughness:.95,side:T.DoubleSide}));dv.castShadow=dv.receiveShadow=true;g.add(dv);
+  yuz.forEach((v,i)=>{const sec=o.sec===i,m=C.ag(T,[v],-1,new T.MeshStandardMaterial({color:sec?'#f0a24e':(o.cati||'#a5482f'),roughness:.8,side:T.DoubleSide}));m.castShadow=m.receiveShadow=true;m.userData.yuz=i;g.add(m);
+    g.add(new T.LineSegments(C.cizgiler(T,v,-1,.16),new T.LineBasicMaterial({color:o.cizgi||'#7c3320',transparent:true,opacity:.55})));
+    const k=new T.BufferGeometry().setFromPoints(v.map(p=>new T.Vector3(p[0],p[2]+.03,-p[1])));g.add(new T.LineLoop(k,new T.LineBasicMaterial({color:o.kenar||'#5e2415'})));});
+  return{g,kutu};}
+function ornekFoto(n){const e=EV[n],r=cizici(),s=new T.Scene();s.background=new T.Color('#cfe0ea');isik(s);
+  const{g,kutu}=evKur(e.bl,e.yuz,{duvar:['#f1e8d8','#efd9b4','#f4f2ed','#e2d3bd'][n]});s.add(g);
+  const yer=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshStandardMaterial({color:'#8fa36b',roughness:1}));yer.rotation.x=-Math.PI/2;yer.receiveShadow=true;s.add(yer);
+  const a=e.bl[0],on=e.bl[1]&&e.bl[1].y<0?e.bl[1]:a,kapiX=on===a?a.w*.5:on.x+on.w/2;
+  kutu(1,2.1,.08,kapiX,1.05,on.y-.02,'#6b3f22');kutu(1.6,.05,9,kapiX,.02,on.y-4.6,'#c9c2b4');
+  const kat=e.z>4?[1.5,4.3]:[1.5];kat.forEach((h,i)=>{for(const x of[.14,.36,.64,.86]){const X=a.x+a.w*x;if(!(on!==a&&X>on.x-.7&&X<on.x+on.w+.7))kutu(1.1,1.2,.08,X,h,a.y-.02,'#37546b');kutu(1.1,1.2,.08,X,h,a.y+a.d+.02,'#37546b');}
+    for(const y of[.28,.72]){kutu(.08,1.2,1.1,a.x-.02,h,a.y+a.d*y,'#37546b');if(!(e.bl[1]&&e.bl[1].x>0&&n===3&&i===0))kutu(.08,1.2,1.1,a.x+a.w+.02,h,a.y+a.d*y,'#37546b');}});
+  if(n===3){const b=e.bl[1];kutu(2.6,2.1,.08,b.x+b.w/2,1.05,b.y-.02,'#8d8f92');}
+  [[-5,4,1],[-4,11,1.3],[a.w+(n===3?11:5),10,1.2],[a.w+(n===3?10:6),-3,.8]].forEach(([x,y,k])=>{kutu(.3*k,2*k,.3*k,x,k,y,'#6b4a2f');for(const[dx,dy,dz,q]of[[0,2.8,0,1.4],[.7,2.4,.4,1],[-.6,2.5,-.5,1.1]]){const t=new T.Mesh(new T.IcosahedronGeometry(q*k,1),new T.MeshStandardMaterial({color:'#4f7a3c',roughness:1,flatShading:true}));t.position.set(x+dx*k,dy*k,-(y+dz*k));t.castShadow=true;s.add(t);}});
+  const kb=sinir(e.yuz),mx=(kb[0]+kb[3])/2,my=(kb[1]+kb[4])/2,b=Math.hypot(kb[3]-kb[0],kb[4]-kb[1]);
+  S.kam=[[0,-.12,2.05],[-.95,-1.05,1.1],[1.1,-.9,1.05],[-.35,1.35,1.15]].map(k=>{const c=new T.PerspectiveCamera(38,4/3,.1,300);c.position.set(mx+k[0]*b,k[2]*b,-(my+k[1]*b));c.lookAt(mx,kb[5]*.45,-my);c.updateMatrixWorld();return c;});
+  r.setPixelRatio(1);r.setSize(1280,960,false);S.foto=S.kam.map(c=>{r.render(s,c);const t=tuvalYap(1280,960);t.getContext('2d').drawImage(r.domElement,0,0);return t;});boyut();}
+function sinir(yuz){const p=yuz.flat();return[0,1,2].map(i=>Math.min(...p.map(q=>q[i]))).concat([0,1,2].map(i=>Math.max(...p.map(q=>q[i]))));}
+
+// ---------- fotoğraf kareleri ----------
+const kareler=ADLAR.map((ad,i)=>{const b=document.createElement('button'),c=tuvalYap(1280,960),e=document.createElement('b');b.type='button';b.className='ct-kare';e.textContent=ad;b.append(c,e);S.ad.push(e);b.setAttribute('aria-label','Büyüt: '+ad);b.onclick=()=>{if(!S.foto[i]){$('ctDosya').click();return;}const t=$('ctBuyukTuval');kareCiz(t,i);$('ctBuyuk').showModal();};$('ctKareler').append(b);return c;});
+$('ctKapat').onclick=()=>$('ctBuyuk').close();$('ctBuyuk').onclick=e=>{if(e.target===$('ctBuyuk'))$('ctBuyuk').close();};
+function kareCiz(c,i){const f=S.foto[i],x=c.getContext('2d');if(!f){c.width=1280;c.height=960;x.fillStyle='#ece8df';x.fillRect(0,0,1280,960);x.fillStyle='#5d6473';x.font='600 64px Inter,Segoe UI,sans-serif';x.textAlign='center';x.fillText('Fotoğraf ekle',640,500);return;}
+  c.width=f.width;c.height=f.height;x.drawImage(f,0,0);
+  if(S.kam&&S.sonuc&&S.kaynak==='foto')S.sonuc.yuz.forEach((v,k)=>{x.beginPath();v.forEach((p,j)=>{const q=new T.Vector3(p[0],p[2],-p[1]).project(S.kam[i]),X=(q.x+1)*640,Y=(1-q.y)*480;j?x.lineTo(X,Y):x.moveTo(X,Y);});x.closePath();if(k===S.sec){x.fillStyle='rgba(255,210,63,.45)';x.fill();}x.strokeStyle=k===S.sec?'#fff':'#ffd23f';x.lineWidth=6;x.lineJoin='round';x.stroke();});}
+const karelerCiz=()=>kareler.forEach(kareCiz);
+$('ctDosya').onchange=async e=>{const fs=[...e.target.files].slice(0,4);e.target.value='';if(!fs.length)return;durdur();const yeni=[];
+  for(const f of fs){try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1280/Math.max(b.width,b.height)),c=tuvalYap(Math.round(b.width*k),Math.round(b.height*k));c.getContext('2d').drawImage(b,0,0,c.width,c.height);yeni.push(c);}catch(x){durum('"'+f.name+'" açılamadı. JPEG, PNG ya da WebP dene.');}}
+  if(!yeni.length)return;
+  if(S.ornek!==null){S.ornek=null;S.foto=[null,null,null,null];$('ctCephe').value='';}
+  let y=0;while(y<yeni.length&&S.foto.includes(null))S.foto[S.foto.indexOf(null)]=yeni[y++];for(let i=0;y<yeni.length;i++)S.foto[i]=yeni[y++];
+  S.kam=null;sonucSil();arayuz();durum('Fotoğraflar hazır. Kapılı ön duvarın uzunluğunu metre olarak yaz.');};
+
+// ---------- ölçüm ----------
+const KOMUT=(n,m)=>`Measure the roof of the house in these ${n} photos (drone or elevated photos of ONE house, from different sides; one may be near-overhead).
+Only known dimension: the front wall of the main house body (the wall with the entrance door, or the main body's long front side if the door is on a projecting part) is ${m} metres long, outside corner to outside corner. Use it for scale. Assume level ground.
+Coordinates in metres: origin = front-left outer corner of the main body at ground level, as seen by someone standing in front facing the house. +x runs right along the front wall, +y runs from the front wall to the back, +z is up. A part projecting forward has negative y.
+Return every roof plane of the house as a face: its outer outline in order, overhang included, each corner [x,y,z]. Corners shared by neighbouring faces must have identical coordinates. Every face must be flat. Ignore chimneys, trees and other buildings.
+Also return "blocks": 1 to 4 axis-aligned rectangles {x,y,w,d} (metres, x,y = lowest corner) that together cover the outer walls WITHOUT overhang; the first is the main body, starting at 0,0.
+Work through the geometry: footprint proportions from the overhead photo, wall and ridge heights from the obliques, then check symmetry and that the pitches agree.
+If the photos do not show a house roof, or you cannot measure it, reply {"error":"short reason in Turkish"}.
+Otherwise reply with only JSON: {"faces":[{"vertices":[[0,0,0],[0,0,0],[0,0,0]]}],"blocks":[{"x":0,"y":0,"w":0,"d":0}],"confidence":"high|medium|low","note":"one short sentence in Turkish on what is least certain"}`;
+let sample=null,gorsel=false;
+const hazir=(async()=>{try{sample=window.claude&&await window.claude.use('sample');if(sample)gorsel=!!(await sample.limits()).images;}catch(e){}arayuz();})();
+const HATA={not_granted:'Claude izni verilmedi. Sayfayı yenileyip yeniden deneyebilirsin.',rate_limited:'Claude kullanım sınırına gelindi. Biraz sonra yeniden dene.',session_expired:'Oturumun kapanmış. Claude hesabına yeniden gir.',image_rejected:'Fotoğraflardan biri kabul edilmedi. Başka bir fotoğraf dene.',images_unavailable:'Bu görünümde fotoğraf gönderilemiyor. Sayfayı Claude içinde aç.',invalid_json:'Cevap okunamadı. Bir daha dene.',refused:'Claude bu fotoğrafları ölçmedi. Başka fotoğraf dene.'};
+function dogrula(j){if(!j||typeof j!=='object')throw{m:'Cevap okunamadı. Bir daha dene.'};if(j.error)throw{m:'Ölçülemedi: '+String(j.error).slice(0,200)};
+  const say=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<300;
+  const yuz=(Array.isArray(j.faces)?j.faces:[]).map(f=>f&&f.vertices).filter(v=>Array.isArray(v)&&v.length>2&&v.length<40&&v.every(p=>Array.isArray(p)&&p.length===3&&p.every(say))).filter(v=>C.alan(v)>.2&&C.normal(v).u[2]>.05).slice(0,21);
+  if(!yuz.length)throw{m:'Cevapta çatı yüzeyi yok. Bir daha dene.'};
+  let bl=(Array.isArray(j.blocks)?j.blocks:[]).filter(b=>b&&[b.x,b.y,b.w,b.d].every(say)&&b.w>=1&&b.d>=1).slice(0,4).map(b=>({x:b.x,y:b.y,w:b.w,d:b.d}));
+  if(!bl.length){const k=sinir(yuz);bl=[{x:k[0]+.4,y:k[1]+.4,w:Math.max(1,k[3]-k[0]-.8),d:Math.max(1,k[4]-k[1]-.8)}];}
+  return{yuz,bl,guven:({high:'yüksek',medium:'orta',low:'düşük'})[j.confidence]||'',not:typeof j.note==='string'?j.note.slice(0,240):''};}
+async function olc(){const fs=S.foto.filter(Boolean),m=parseFloat(String($('ctCephe').value).replace(',','.'));
+  if(fs.length<2){durum('En az iki fotoğraf gerekli; dördü en iyisi.');return;}if(!(m>=2&&m<=80)){durum('Kapılı ön duvarın uzunluğunu metre olarak yaz (2 ile 80 arası).');$('ctCephe').focus();return;}
+  const no=++S.is,ctl=new AbortController(),t0=Date.now();S.iptal=ctl;sonucSil();arayuz();
+  const say=setInterval(()=>durum(`Claude fotoğraflardan geometriyi çıkarıyor… ${Math.round((Date.now()-t0)/1000)} sn. Birkaç dakika sürebilir.`),1000);durum('Claude fotoğraflara bakıyor…');
+  try{const im=await Promise.all(fs.map(c=>new Promise(k=>c.toBlob(k,'image/jpeg',.9))));
+    const j=await sample.json(KOMUT(fs.length,m),{images:im,modelTier:'complex',signal:ctl.signal});if(no!==S.is)return;
+    const s=dogrula(j);goster(s,'olcum');durum(`Ölçüm bitti (${Math.round((Date.now()-t0)/1000)} sn).`+(s.guven?` Claude'un kendi güveni: ${s.guven}.`:''));}
+  catch(e){if(no===S.is)durum(e&&e.code==='cancelled'?'Ölçüm durduruldu.':e&&e.m||HATA[e&&e.code]||'Ölçüm yarıda kaldı. Bir daha dene.');}
+  finally{clearInterval(say);if(no===S.is){S.iptal=null;arayuz();}}}
+function durdur(){if(S.iptal){S.iptal.abort();S.iptal=null;S.is++;}}
+$('ctOlc').onclick=olc;$('ctDur').onclick=()=>{durdur();durum('Ölçüm durduruldu.');arayuz();};
+$('ctGercek').onclick=()=>{durdur();const e=EV[S.ornek];goster({yuz:e.yuz,bl:e.bl,not:''},'gercek');durum('Bu, örnek evin bilinen gerçek ölçüsü; fotoğraftan ölçülmedi.');};
+function durum(t){$('ctDurum').textContent=t;}
+function sonucSil(){S.sonuc=null;S.tur=null;S.sec=null;kur();tablo();karelerCiz();}
+function goster(s,tur){S.sonuc=s;S.tur=tur;S.sec=null;if(tur!=='plan'){S.az=-.55;S.el=.62;}kur();tablo();if(S.kaynak==='foto')karelerCiz();arayuz();}
+
+// ---------- 3D sonuç ----------
+let sahne=null,kam3=null,ev=null,bakis=null;
+function kur(){if(!T)return;cizici();if(!sahne){sahne=new T.Scene();sahne.background=new T.Color('#dfeaf1');isik(sahne);const y=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:'#cfd8c4',roughness:1}));y.rotation.x=-Math.PI/2;y.position.y=-.02;y.receiveShadow=true;sahne.add(y);const iz=new T.GridHelper(60,60,'#aab59c','#bcc6ae');sahne.add(iz);kam3=new T.PerspectiveCamera(40,4/3,.1,400);}
+  if(ev){sahne.remove(ev);ev.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose();});ev=null;}
+  $('ctBos').hidden=!!S.sonuc;$('ctIpucu').hidden=!S.sonuc;R.domElement.style.visibility=S.sonuc?'visible':'hidden';if(!S.sonuc)return;
+  const k=sinir(S.sonuc.yuz);bakis={x:(k[0]+k[3])/2,y:k[5]*.45,z:-(k[1]+k[4])/2,r:Math.hypot(k[3]-k[0],k[4]-k[1],k[5]*.6)};
+  ev=evKur(S.sonuc.bl,S.sonuc.yuz,{sec:S.sec}).g;sahne.add(ev);
+  S.sonuc.yuz.forEach((v,i)=>{const o=etiketYeri(v),c=tuvalYap(96,96),x=c.getContext('2d');x.fillStyle=i===S.sec?'#c2552d':'#1f2430';x.beginPath();x.arc(48,48,44,0,7);x.fill();x.fillStyle='#fff';x.font='700 54px Inter,Segoe UI,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(HARF[i],48,51);
+    const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));const n=C.normal(v).u;sp.position.set(o[0]+n[0]*.35,o[2]+n[2]*.35,-(o[1]+n[1]*.35));sp.scale.setScalar(bakis.r*.055);ev.add(sp);});
+  ciz3();}
+function etiketYeri(v){const c=v.map(p=>new T.Vector2(p[0],p[1]));let en=null,b=-1;T.ShapeUtils.triangulateShape(c,[]).forEach(t=>{const u=t.map(i=>v[i]),a=C.alan(u);if(a>b){b=a;en=C.orta(u);}});return v.length<5?C.orta(v):en;}
+let bekle=false;function ciz3(){if(bekle||!S.sonuc||!T)return;bekle=true;requestAnimationFrame(()=>{bekle=false;if(!S.sonuc||$('sekmeCati').hidden)return;const d=bakis.r*1.65*S.uz*Math.max(1,1.15/kam3.aspect);kam3.position.set(bakis.x+Math.sin(S.az)*Math.cos(S.el)*d,bakis.y+Math.sin(S.el)*d,bakis.z+Math.cos(S.az)*Math.cos(S.el)*d);kam3.lookAt(bakis.x,bakis.y,bakis.z);R.render(sahne,kam3);});}
+function boyut(){if(!R)return;const w=$('ctUc').clientWidth,h=$('ctUc').clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h,false);if(kam3){kam3.aspect=w/h;kam3.updateProjectionMatrix();}ciz3();}
+function olay(c){let s=null;c.addEventListener('pointerdown',e=>{s={x:e.clientX,y:e.clientY,a:S.az,l:S.el,k:false};c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',e=>{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.hypot(dx,dy)>5)s.k=true;if(s.k){S.az=s.a-dx*.008;S.el=Math.max(.08,Math.min(1.569,s.l+dy*.006));ciz3();}});
+  c.addEventListener('pointerup',e=>{if(s&&!s.k&&ev){const r=c.getBoundingClientRect(),q=new T.Raycaster();q.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),kam3);const h=q.intersectObjects(ev.children.filter(o=>o.isMesh))[0];sec(h&&h.object.userData.yuz!=null?h.object.userData.yuz:null);}s=null;});
+  c.addEventListener('pointercancel',()=>s=null);c.addEventListener('wheel',e=>{e.preventDefault();S.uz=Math.max(.5,Math.min(2.5,S.uz+e.deltaY*.001));ciz3();},{passive:false});}
+if(T)new ResizeObserver(boyut).observe($('ctUc'));
+$('ctUst').onclick=()=>{S.az=0;S.el=1.569;ciz3();};$('ctSifir').onclick=()=>{S.az=-.55;S.el=.62;S.uz=1;ciz3();};
+function sec(i){S.sec=S.sec===i?null:i;kur();tablo();if(S.kaynak==='foto')karelerCiz();}
+
+// ---------- tablo ----------
+function tablo(){$('ctSonuc').hidden=!S.sonuc;if(!S.sonuc)return;const yz=S.sonuc.yuz,al=yz.map(C.alan),top=al.reduce((a,b)=>a+b,0),gr=S.tur==='olcum'&&S.ornek!==null?EV[S.ornek].yuz:null;
+  const kars=gr&&yz.map(v=>{const o=C.orta(v),n=C.normal(v).u;let en=null,b=1e9;gr.forEach(q=>{const u=C.normal(q).u,d=Math.hypot(...C.orta(q).map((c,i)=>c-o[i]))+6*(1-u[0]*n[0]-u[1]*n[1]-u[2]*n[2]);if(d<b){b=d;en=q;}});return C.alan(en);});
+  const isaret=f=>(f>0?'+':f<0?'−':'')+tr(Math.abs(f))+'%',gt=gr&&gr.reduce((a,v)=>a+C.alan(v),0),k=sinir(yz);
+  const oz=[[tr(top)+' m²','toplam çatı yüzeyi'],gr?[isaret(100*(top-gt)/gt),`gerçek ${tr(gt)} m² ile fark`]:[Math.ceil(top*15*1.1/10)*10+'','yaklaşık kiremit (adet)'],[tr(k[5],2)+' m',S.tur==='plan'?'mahyanın yerden yüksekliği':'en yüksek nokta']];
+  $('ctOzet').replaceChildren(...oz.map(([a,b])=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('small');x.textContent=a;y.textContent=b;d.append(x,y);return d;}));
+  $('ctBaslik').replaceChildren(...['Yüzey','Eğim','Alan'].concat(gr?['Gerçek','Fark']:[]).map(t=>{const h=document.createElement('th');h.textContent=t;return h;}));
+  $('ctSatir').replaceChildren(...yz.map((v,i)=>{const r=document.createElement('tr'),e=C.egim(v),h=[null,`${tr(e)}° (%${Math.round(Math.tan(e*Math.PI/180)*100)})`,tr(al[i])+' m²'].concat(gr?[tr(kars[i])+' m²',isaret(100*(al[i]-kars[i])/kars[i])]:[]);r.setAttribute('aria-selected',S.sec===i);
+    h.forEach((t,j)=>{const d=document.createElement('td');if(j)d.textContent=t;else{const b=document.createElement('button');b.textContent=HARF[i];b.setAttribute('aria-label',HARF[i]+' yüzeyini seç');b.onclick=()=>{sec(i);const q=$('ctSatir').rows[i];q&&q.querySelector('button').focus();};d.append(b);}r.append(d);});return r;}));
+  $('ctNot').textContent=(S.sonuc.not?`Claude'un notu: ${S.sonuc.not} `:'')+(gr?'':'Kiremit hesabı m² başına 15 adet ve %10 fire iledir; seçtiğin kiremide göre değişir. ')+'Tahminî ölçüdür; malzeme almadan ya da çatıya çıkmadan önce yerinde ölçtür.';}
+
+// ---------- planıma çatı ----------
+function planCati(){const p=window.BarMimar&&window.BarMimar.planOlcu();S.plan=p;if(!p){$('ctPlanBilgi').textContent='Planında duvar yok. Önce "Plan ve 3D" bölümünde evini çiz.';S.sonuc=null;S.tur=null;S.sec=null;kur();tablo();arayuz();return;}
+  $('ctPlanBilgi').textContent=`En üst katın ölçüsü ${tr(p.w,2)} × ${tr(p.d,2)} m, ${p.kat} katlı. Çatı bu dikdörtgeni örter.`;
+  const m=Math.tan($('ctEgim').value*Math.PI/180),s=$('ctSacak').value/100;$('ctEgimY').textContent=$('ctEgim').value+'°';$('ctSacakY').textContent=$('ctSacak').value+' cm';
+  const y=S.tip==='kirma'?C.kirma(0,0,p.w,p.d,p.z,m,s):S.tip==='tek'?C.tek(0,0,p.w,p.d,p.z,m,s,S.yon%4):C.besik(0,0,p.w,p.d,p.z,m,s,(p.d>p.w)!==(S.yon%2===1));
+  $('ctCevir').disabled=S.tip==='kirma';const sc=S.sec;goster({yuz:y,bl:[{x:0,y:0,w:p.w,d:p.d}],not:''},'plan');if(sc!==null&&sc<y.length)sec(sc);}
+document.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{S.tip=b.dataset.tip;S.yon=0;S.sec=null;document.querySelectorAll('[data-tip]').forEach(x=>x.setAttribute('aria-pressed',x===b));planCati();});
+$('ctEgim').oninput=$('ctSacak').oninput=planCati;$('ctCevir').onclick=()=>{S.yon++;planCati();};
+$('ctAktar').onclick=()=>{if(!S.sonuc)return;window.BarMimar.catiUygula(S.sonuc.yuz,S.tur==='plan'?null:S.sonuc.bl,S.plan);document.querySelector('[data-sekme="plan"]').click();};
+
+// ---------- arayüz ----------
+let fotoSonuc=null;
+document.querySelectorAll('[data-ckaynak]').forEach(b=>b.onclick=()=>{const k=b.dataset.ckaynak;if(k===S.kaynak)return;if(k==='plan')fotoSonuc=[S.sonuc,S.tur];S.kaynak=k;S.sec=null;document.querySelectorAll('[data-ckaynak]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('ctFoto').hidden=k!=='foto';$('ctPlan').hidden=k!=='plan';if(k==='plan'){durdur();planCati();}else{if(fotoSonuc&&fotoSonuc[0])goster(...fotoSonuc);else sonucSil();arayuz();}});
+EV.forEach((e,i)=>{const b=document.createElement('button');b.textContent=`${e.ad} · ${e.alt}`;b.dataset.ornek=i;b.onclick=()=>ornekSec(i);$('ctOrnekler').append(b);});
+function ornekSec(i){durdur();S.ornek=i;ornekFoto(i);$('ctCephe').value=EV[i].bl[0].w;sonucSil();durum('');arayuz();}
+function arayuz(){S.ad.forEach((e,i)=>e.textContent=S.ornek===null?'Fotoğraf '+(i+1):ADLAR[i]);const c=!!S.iptal;$('ctOlc').hidden=c;$('ctDur').hidden=!c;$('ctOlc').disabled=!T||!gorsel;$('ctGercek').hidden=S.ornek===null;$('ctGercek').className=gorsel?'':'ana';
+  document.querySelectorAll('[data-ornek]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ornek===S.ornek));
+  $('ctAktar').textContent=S.tur==='plan'?'Bu çatıyı evime tak':'Plana ve 3D eve aktar';
+  $('ctAcik').textContent=(gorsel?'"Çatıyı ölç" fotoğrafları Claude\'a gönderir ve kendi Claude kullanım hakkından harcar. ':'Fotoğraftan ölçüm, sayfa Claude içinde ve oturum açıkken çalışır. ')+(S.ornek!==null?'Örnek ev hayalîdir; "fotoğrafları" bilgisayar çizimidir.':'');}
+let acildi=false;
+window.CatiSekme=()=>{if(!T)return;if(!acildi){acildi=true;ornekSec(0);}if(S.kaynak==='plan')planCati();boyut();};
+arayuz();
 })();
 </script>
 </body>

@@ -1,10 +1,10 @@
 # Bar Mimar
 
-Tarayıcıda çalışan, Türkçe, ücretsiz bir mimari çizim uygulaması. Kareli kâğıda planını çiz, evin 3D olarak yükselsin, içinde yürü. Ya da bir sokak fotoğrafı yükle; Bar dağınıklığı temizlesin, buraya hangi mimarinin yakışacağını birkaç modelle göstersin.
+Tarayıcıda çalışan, Türkçe, ücretsiz bir mimari çizim uygulaması. Kareli kâğıda planını çiz, evin 3D olarak yükselsin, içinde yürü. Çatını dört fotoğraftan ölç ya da planına çatı tak. Ya da bir sokak fotoğrafı yükle; Bar dağınıklığı temizlesin, buraya hangi mimarinin yakışacağını birkaç modelle göstersin.
 
 **Hemen dene:** https://bar-ailesi.github.io/bar-mimar/
 
-Kurulum yok, hesap yok, reklam yok. Çizdiğin planlar ve yüklediğin fotoğraflar senin cihazından çıkmaz.
+Kurulum yok, hesap yok, reklam yok. Çizdiğin planlar ve yüklediğin fotoğraflar senin cihazından çıkmaz. Tek istisna, Claude içindeki sürümde **Çatıyı ölç** düğmesidir: basarsan çatı fotoğrafların ölçülmek üzere Claude'a gönderilir.
 
 ![Plan ve 3D](ekran/plan-3d.jpg)
 
@@ -16,7 +16,7 @@ Kurulum yok, hesap yok, reklam yok. Çizdiğin planlar ve yüklediğin fotoğraf
 - **Katlar:** En fazla 4 kat. Üst katı çizerken alt katın duvarları silik görünür.
 - **Boya:** Odalara parke, fayans, mermer, halı ya da beton; duvarlara 6 renk.
 - **Ölçüler:** Her duvarın uzunluğu metre olarak.
-- **3D:** Evi çevir, yaklaş; **İçinde yürü** ile ok tuşlarıyla ya da düğmelerle gez. **Tavan** ve beşik **Çatı** açılıp kapanır.
+- **3D:** Evi çevir, yaklaş; **İçinde yürü** ile ok tuşlarıyla ya da düğmelerle gez. **Tavan** ve **Çatı** açılıp kapanır.
 - **Kaydet / aç:** Planını `.json` dosyası olarak indir, sonra geri aç ya da başkasına gönder. PNG olarak da indirilebilir.
 
 ![Katlar ve çatı](ekran/katlar-cati.jpg)
@@ -35,6 +35,16 @@ CAD programlarındaki çalışma düzeninden esinlenildi:
 
 ![Antetli pafta](ekran/pafta.jpg)
 
+### Çatı ölçümü
+- **Planıma çatı tak:** Beşik, kırma ya da tek eğimli çatı seç; eğimi ve saçağı kaydırarak ayarla, tek düğmeyle evine tak. Çatı, planı çevreleyen dikdörtgeni örter.
+- **Fotoğraftan ölç:** Evin dört drone fotoğrafını yükle, kapılı ön duvarın uzunluğunu yaz. Claude çatıyı 3D kurar.
+- **Sonuç:** Her yüzeyin eğimi (derece ve yüzde), alanı, toplam m² ve yaklaşık kiremit sayısı. **Plana aktar** ile duvarlar ve çatı plana geçer.
+- **Örnek evler:** Gerçek ölçüsü bilinen dört hayalî ev; ölçümün ne kadar tuttuğunu burada görebilirsin.
+
+![Çatı ölçümü](ekran/cati-olcumu.jpg)
+
+**Sınırı:** Fotoğraftan ölçüm yalnızca [Claude içindeki sürümde](https://claude.ai/artifact/NozAU15bF1EWoyerFZVQof), Claude hesabınla oturum açıkken çalışır ve kendi kullanım hakkından harcar. Buradaki sürümde örnek evler ve "Planıma çatı tak" çalışır. Ölçüler tahminîdir; malzeme almadan önce yerinde ölçtür.
+
 ### Önce / Sonra
 1. **Fotoğraf:** Sokak, köy ya da bina fotoğrafı yükle (ya da örnek köy fotoğrafıyla dene).
 2. **Temizle:** Çöpü, kabloyu, lekeyi, tabelayı fırçayla boya; Bar o yerleri çevresine bakarak doldurur.
@@ -48,7 +58,7 @@ CAD programlarındaki çalışma düzeninden esinlenildi:
 
 ## Kendi bilgisayarında çalıştırma
 
-Depoyu indir ve `index.html` dosyasını tarayıcıda aç. İnternet gerekmez; 3D için gereken three.js `lib/` klasöründe durur.
+Depoyu indir ve `index.html` dosyasını tarayıcıda aç. İnternet gerekmez (fotoğraftan çatı ölçümü hariç); 3D için gereken three.js `lib/` klasöründe durur.
 
 ## Katkı
 
